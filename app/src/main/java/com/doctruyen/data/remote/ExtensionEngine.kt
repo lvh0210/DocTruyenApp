@@ -75,7 +75,7 @@ object ExtensionEngine {
         }
     }
 
-    fun extractChapterContent(html: String): ExtractedChapter {
+    fun extractChapterContent(html: String, baseUrl: String = ""): ExtractedChapter {
         if (html.isEmpty()) return ExtractedChapter("", "", "", "")
 
         // 1. Extract Title
@@ -86,7 +86,10 @@ object ExtensionEngine {
         } else {
             val genericTitle = Pattern.compile("(?i)<title>(.*?)</title>").matcher(html)
             if (genericTitle.find()) {
-                title = stripHtml(genericTitle.group(1) ?: "").replace("- TruyenFull", "").replace("- Mê Truyện Chữ", "").trim()
+                title = stripHtml(genericTitle.group(1) ?: "")
+                    .replace("- TruyenFull", "")
+                    .replace("- Mê Truyện Chữ", "")
+                    .trim()
             }
         }
 
@@ -102,17 +105,29 @@ object ExtensionEngine {
             }
         }
 
-        // 3. Extract Next / Prev Links
+        // 3. Extract Next / Prev Links (supporting multiple Vietnamese novel sites + relative URLs)
         var nextUrl = ""
         var prevUrl = ""
 
-        val nextMatcher = Pattern.compile("(?i)<a[^>]*id=[\"']next_chap[\"'][^>]*href=[\"']([^\"']+)[\"']").matcher(html)
-        if (nextMatcher.find()) nextUrl = nextMatcher.group(1) ?: ""
+        val nextMatcher = Pattern.compile("(?i)<a[^>]*(?:id|class)=[\"'][^\"']*(?:next_chap|next-chap|btn-next|chap-next)[^\"']*[\"'][^>]*href=[\"']([^\"']+)[\"']").matcher(html)
+        if (nextMatcher.find()) nextUrl = resolveUrl(baseUrl, nextMatcher.group(1) ?: "")
 
-        val prevMatcher = Pattern.compile("(?i)<a[^>]*id=[\"']prev_chap[\"'][^>]*href=[\"']([^\"']+)[\"']").matcher(html)
-        if (prevMatcher.find()) prevUrl = prevMatcher.group(1) ?: ""
+        val prevMatcher = Pattern.compile("(?i)<a[^>]*(?:id|class)=[\"'][^\"']*(?:prev_chap|prev-chap|btn-prev|chap-prev)[^\"']*[\"'][^>]*href=[\"']([^\"']+)[\"']").matcher(html)
+        if (prevMatcher.find()) prevUrl = resolveUrl(baseUrl, prevMatcher.group(1) ?: "")
 
         return ExtractedChapter(title, content, nextUrl, prevUrl)
+    }
+
+    fun resolveUrl(baseUrl: String, link: String): String {
+        val trimmed = link.trim()
+        if (trimmed.isEmpty() || trimmed == "#" || trimmed.startsWith("javascript:", ignoreCase = true)) return ""
+        if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) return trimmed
+        if (baseUrl.isEmpty()) return trimmed
+        return try {
+            URL(URL(baseUrl), trimmed).toString()
+        } catch (_: Exception) {
+            trimmed
+        }
     }
 
     private fun stripHtml(html: String): String {
@@ -121,9 +136,13 @@ object ExtensionEngine {
 
     private fun cleanStoryHtml(html: String): String {
         var clean = html
-        // Remove ads, scripts, buttons
+        // Remove ads, scripts, iframes, ins, buttons, and sponsor blocks
         clean = clean.replace(Regex("(?is)<script.*?</script>"), "")
         clean = clean.replace(Regex("(?is)<style.*?</style>"), "")
+        clean = clean.replace(Regex("(?is)<ins[^>]*>.*?</ins>"), "")
+        clean = clean.replace(Regex("(?is)<iframe[^>]*>.*?</iframe>"), "")
+        clean = clean.replace(Regex("(?is)<noscript[^>]*>.*?</noscript>"), "")
+        clean = clean.replace(Regex("(?is)<(?:div|section|aside|p|span)[^>]*(?:class|id)=[\"'][^\"']*(?:ads|ad-|banner|quangcao|sponsor|chapter_control|btn-group)[^\"']*[\"'][^>]*>.*?</(?:div|section|aside|p|span)>"), "")
         clean = clean.replace(Regex("(?is)<(?:button|a)[^>]*class=[\"'][^\"']*(?:btn|chapter_control|ads)[^\"']*[\"'].*?</(?:button|a)>"), "")
         clean = clean.replace(Regex("(?is)<!--.*?-->"), "")
         return clean.trim()

@@ -1,27 +1,25 @@
-# CHECKPOINT - DocTruyenApp (Phiên Bản Android Native Rewrite v2.0.0)
+# CHECKPOINT - DocTruyenApp (v2.1.0)
 
-**Thời điểm:** 21/11/2026 15:53  
-**Trạng thái phiên:** Hoàn thành xuất sắc toàn bộ 4 chặng của dự án tái thiết kế Android Native.  
-**Phiên bản hiện tại:** `v2.0.0` (VersionCode: `20`)  
-**Tập tin APK:** `D:\VibeCode\DocTruyenApp\bin\DocTruyen-v2.0.0.apk` (5.2 MB)
-
----
-
-## 1. Tóm Tắt Thành Quả Kỹ Thuật
-1. **Chuyển Đổi Nền Tảng Toàn Diện:**
-   - Đã loại bỏ hoàn toàn mã nguồn Smali bytecode cũ.
-   - Viết mới 100% bằng Kotlin 1.9.22 kết hợp Material 3 và Android Gradle Plugin 8.2.2.
-   - Biên dịch tự động hóa thành công với Gradle 8.5 và OpenJDK 17 (`BUILD SUCCESSFUL in 3m 44s`).
-2. **Khắc Phục Vấn Đề Người Dùng Báo Cáo:**
-   - **Giao diện hiện đại, chuyên nghiệp:** Màn hình chính trang bị 4 Segmented Capsule Tabs, Hero Resume Card với thanh phần trăm tiến độ trực quan, nút thao tác 50:50 cân đối ngón cái.
-   - **Vấn đề kẹt trình duyệt web:** `WebBrowseActivity` được trang bị nút `🏠 Menu` cố định trên thanh tiêu đề + cơ chế Smart Double-Back Exit (bấm Back 2 lần trong 2 giây để thoát hẳn ra ngoài Menu), chấm dứt hoàn toàn tình trạng kẹt lùi trang web.
-   - **Xóa bỏ triệt để lỗi crash:** Nhờ chuyển sang Kotlin Native, toàn bộ các lỗi lệch thanh ghi register / Dalvik type mismatch của bản cũ đã được giải quyết tận gốc.
-3. **Ký Số & Tương Thích:**
-   - Được ký tự động bằng `release.keystore` chuẩn V2 Signature Scheme.
-   - Cho phép người dùng nâng cấp và cài đè trực tiếp mà không cần gỡ bỏ bản cũ.
+**Thời điểm:** 03/12/2026  
+**Trạng thái phiên:** Hoàn thành nâng cấp v2.1.0 xử lý triệt để 4 vấn đề người dùng phản hồi.  
+**Phiên bản hiện tại:** `v2.1.0` (VersionCode: `21`)  
+**Tập tin APK:** `D:\VibeCode\DocTruyenApp\bin\DocTruyen-v2.1.0.apk`
 
 ---
 
-## 2. Các Bước Kế Tiếp Khi Mở Phiên Mới
-- Kiểm tra tính năng đồng bộ đọc trên đám mây (WebDAV / Google Drive) nếu người dùng có nhu cầu mở rộng.
-- Hỗ trợ thêm các định dạng sách mới (MOBI, CBZ cho truyện tranh).
+## 1. Các Vấn Đề Đã Khắc Phục Trong v2.1.0
+1. **Chặn Quảng Cáo Triệt Để (`AdBlocker.kt`, `WebBrowseActivity.kt`, `ExtensionEngine.kt`):**
+   - Chặn request mạng từ các domain quảng cáo/tracker/popunder qua `shouldInterceptRequest` + đếm số quảng cáo đã chặn (`🛡`).
+   - Chặn redirect scheme lạ (`intent://`, `market://`...) và chặn mở cửa sổ popup (`onCreateWindow = false`, `window.open` disabled).
+   - Tiêm CSS/JS ẩn banner, sticky ads, `.quangcao`, `ins.adsbygoogle` và làm sạch HTML khi bóc tách Đọc Sạch.
+   - Sửa lỗi `unescapeJsString` bằng `JSONTokener` để giải mã đúng `\u003C` / `\u003E` / `\u0026` và chuẩn hóa URL chương Trước/Sau tương đối.
+2. **Quét Thư Mục Download & Quyền Lưu Trữ (`AndroidManifest.xml`, `BookScanner.kt`, `MainActivity.kt`):**
+   - Bổ sung `MANAGE_EXTERNAL_STORAGE` và luồng xin quyền All Files Access trên Android 11+ (hoặc `READ_EXTERNAL_STORAGE` trên Android <= 10).
+   - Quét cả `Download`, `Documents` và `MediaStore` fallback, hỗ trợ `.epub`, `.txt`, `.pdf`, `.zip`, `.html`, `.htm`, `.fb2`.
+   - Sửa `handlePickedFile` dùng `takePersistableUriPermission` và `OpenableColumns.DISPLAY_NAME`.
+3. **Đọc Truyện Offline Toàn Diện (`LocalBookParser.kt`, `ReaderActivity.kt`, `MainActivity.kt`):**
+   - Xây dựng `LocalBookParser` đọc trực tiếp EPUB (container/OPF/NCX/spine), TXT (tự nhận diện bảng mã & tách chương), PDF (`PdfRenderer`), ZIP, HTML.
+   - Gắn sự kiện click mở sách offline/online cho cả item Tủ Sách lẫn Hero Resume Card.
+   - Bổ sung Mục lục chương (`📑`), chạm màn hình ẩn/hiện thanh điều khiển (`GestureDetector`), điều chỉnh tốc độ TTS (`1.0x`–`2.0x`), thanh tìm kiếm tủ sách và lưu tiến độ chương chính xác.
+4. **Biên Dịch & Ký Số:**
+   - Biên dịch thành công `assembleRelease` với Gradle 8.5 + OpenJDK 17, ký bằng `release.keystore` (V1 + V2 Scheme).

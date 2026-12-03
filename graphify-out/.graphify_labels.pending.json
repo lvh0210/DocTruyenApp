@@ -1,11 +1,11 @@
 {
   "0": "apktool.yml",
-  "1": "CHECKPOINT: DocTruyenApp",
-  "2": "DÃ¡Â»Â± ÃƒÂn: Ã„ÂÃ¡Â»Âc TruyÃ¡Â»â€¡n (DocTruyen App)",
-  "3": "sdkInfo",
-  "4": "DocTruyen App v1.2.2 - Khắc Phục Dứt Điểm Lỗi Crash & Ổn Định Tuyệt Đối",
+  "1": "WebBrowseActivity.kt",
+  "2": "Dự Án: Đọc Truyện (DocTruyen App)",
+  "3": "LocalBookParser.kt",
+  "4": "AppDatabase",
   "5": "app/assets/extensions/README.md",
-  "6": "PLAN.md",
+  "6": "BookItem",
   "7": "apptruyenchu/src/chap.js",
   "8": "apptruyenchu/src/detail.js",
   "9": "apptruyenchu/src/gen.js",
@@ -54,5 +54,12 @@
   "52": "truyenyy/src/home.js",
   "53": "truyenyy/src/page.js",
   "54": "truyenyy/src/search.js",
-  "55": "truyenyy/src/toc.js"
+  "55": "truyenyy/src/toc.js",
+  "56": "MainActivity.kt",
+  "57": "TtsPlaybackService",
+  "58": "MainActivity",
+  "59": "ReaderActivity",
+  "60": "ExtensionEngine.kt",
+  "61": "main/assets/extensions/README.md",
+  "62": "app/build.gradle"
 }

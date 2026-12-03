@@ -13,6 +13,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -20,11 +22,14 @@ import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.doctruyen.data.remote.AdBlocker
 import com.doctruyen.data.remote.ExtensionEngine
 import com.doctruyen.ui.reader.ReaderActivity
 import com.doctruyen.ui.theme.AppColors
+import org.json.JSONTokener
 
 class WebBrowseActivity : AppCompatActivity() {
 
@@ -41,8 +46,11 @@ class WebBrowseActivity : AppCompatActivity() {
     private lateinit var btnGo: Button
     private lateinit var btnDark: Button
     private lateinit var btnReadClean: Button
+    private lateinit var tvAdBlockStatus: TextView
 
     private var isDarkMode = true
+    private var isAdBlockEnabled = true
+    private var blockedAdsCount = 0
     private var lastBackPressTime = 0L
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -51,6 +59,7 @@ class WebBrowseActivity : AppCompatActivity() {
 
         val prefs = getSharedPreferences("app_theme_prefs", Context.MODE_PRIVATE)
         isDarkMode = prefs.getBoolean("key_dark_mode", true)
+        isAdBlockEnabled = prefs.getBoolean("key_adblock_enabled", true)
 
         val rootLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -83,11 +92,33 @@ class WebBrowseActivity : AppCompatActivity() {
                 loadsImagesAutomatically = true
                 useWideViewPort = true
                 loadWithOverviewMode = true
+                setSupportMultipleWindows(false)
+                javaScriptCanOpenWindowsAutomatically = false
                 cacheMode = WebSettings.LOAD_DEFAULT
                 userAgentString = "Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
             }
 
             webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(view: WebView?, request: WebResourceRequest?): WebResourceResponse? {
+                    val url = request?.url?.toString()
+                    if (isAdBlockEnabled && AdBlocker.isAdUrl(url)) {
+                        blockedAdsCount++
+                        runOnUiThread { updateAdBlockBadge() }
+                        return AdBlocker.emptyResponse()
+                    }
+                    return super.shouldInterceptRequest(view, request)
+                }
+
+                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest?): Boolean {
+                    val url = request?.url?.toString() ?: return false
+                    if (AdBlocker.isBlockedScheme(url) || (isAdBlockEnabled && AdBlocker.isAdUrl(url))) {
+                        blockedAdsCount++
+                        runOnUiThread { updateAdBlockBadge() }
+                        return true
+                    }
+                    return false
+                }
+
                 override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
                     super.onPageStarted(view, url, favicon)
                     progressBar.visibility = View.VISIBLE
@@ -97,6 +128,9 @@ class WebBrowseActivity : AppCompatActivity() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     super.onPageFinished(view, url)
                     progressBar.visibility = View.GONE
+                    if (isAdBlockEnabled) {
+                        view?.evaluateJavascript(AdBlocker.COSMETIC_FILTER_JS, null)
+                    }
                     checkChapterDetection()
                 }
             }
@@ -104,7 +138,22 @@ class WebBrowseActivity : AppCompatActivity() {
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
                     progressBar.progress = newProgress
-                    if (newProgress == 100) progressBar.visibility = View.GONE
+                    if (newProgress == 100) {
+                        progressBar.visibility = View.GONE
+                        if (isAdBlockEnabled) {
+                            view?.evaluateJavascript(AdBlocker.COSMETIC_FILTER_JS, null)
+                        }
+                    }
+                }
+
+                override fun onCreateWindow(
+                    view: WebView?,
+                    isDialog: Boolean,
+                    isUserGesture: Boolean,
+                    resultMsg: android.os.Message?
+                ): Boolean {
+                    // Block popup windows / popunders
+                    return false
                 }
             }
         }
@@ -208,6 +257,24 @@ class WebBrowseActivity : AppCompatActivity() {
             }
             addView(btnGo)
 
+            // Nút Reload
+            val btnReload = Button(this@WebBrowseActivity).apply {
+                text = "↻"
+                textSize = 15f
+                setTextColor(if (isDarkMode) AppColors.DARK_TEXT_PRIMARY else AppColors.LIGHT_TEXT_PRIMARY)
+                background = AppColors.pillBackground(
+                    if (isDarkMode) AppColors.DARK_SURFACE_ELEVATED else AppColors.LIGHT_SURFACE_ELEVATED,
+                    if (isDarkMode) AppColors.DARK_BORDER else AppColors.LIGHT_BORDER,
+                    dp(1), dp(19).toFloat()
+                )
+                setPadding(0, 0, 0, 0)
+                layoutParams = LinearLayout.LayoutParams(dp(36), dp(38)).apply {
+                    rightMargin = dp(4)
+                }
+                setOnClickListener { webView.reload() }
+            }
+            addView(btnReload)
+
             // Nút Dark mode
             btnDark = Button(this@WebBrowseActivity).apply {
                 text = if (isDarkMode) "🌙" else "☀️"
@@ -218,7 +285,7 @@ class WebBrowseActivity : AppCompatActivity() {
                     dp(1), dp(19).toFloat()
                 )
                 setPadding(0, 0, 0, 0)
-                layoutParams = LinearLayout.LayoutParams(dp(38), dp(38))
+                layoutParams = LinearLayout.LayoutParams(dp(36), dp(38))
                 setOnClickListener { toggleTheme() }
             }
             addView(btnDark)
@@ -228,21 +295,60 @@ class WebBrowseActivity : AppCompatActivity() {
     private fun createBottomBar(): LinearLayout {
         return LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(dp(12), dp(10), dp(12), dp(10))
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(8), dp(12), dp(8))
             setBackgroundColor(if (isDarkMode) AppColors.DARK_SURFACE else AppColors.LIGHT_SURFACE)
 
+            tvAdBlockStatus = TextView(this@WebBrowseActivity).apply {
+                textSize = 11.5f
+                typeface = Typeface.DEFAULT_BOLD
+                gravity = Gravity.CENTER
+                setPadding(dp(10), dp(8), dp(10), dp(8))
+                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)).apply {
+                    rightMargin = dp(8)
+                }
+                setOnClickListener {
+                    isAdBlockEnabled = !isAdBlockEnabled
+                    getSharedPreferences("app_theme_prefs", Context.MODE_PRIVATE)
+                        .edit().putBoolean("key_adblock_enabled", isAdBlockEnabled).apply()
+                    updateAdBlockBadge()
+                    webView.reload()
+                }
+            }
+            updateAdBlockBadge()
+            addView(tvAdBlockStatus)
+
             btnReadClean = Button(this@WebBrowseActivity).apply {
-                text = "📖 Bóc Tách & Đọc Sạch (Kèm TTS) »"
+                text = "📖 Đọc Sạch »"
                 textSize = 13.5f
                 typeface = Typeface.DEFAULT_BOLD
                 setTextColor(Color.WHITE)
-                background = AppColors.pillBackground(AppColors.ACCENT_BLUE, 0, 0, dp(22).toFloat())
-                setPadding(dp(20), dp(10), dp(20), dp(10))
-                layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44))
+                background = AppColors.pillBackground(AppColors.ACCENT_BLUE, 0, 0, dp(21).toFloat())
+                setPadding(dp(16), dp(8), dp(16), dp(8))
+                layoutParams = LinearLayout.LayoutParams(0, dp(42), 1.0f)
                 setOnClickListener { extractAndReadCurrentPage() }
             }
             addView(btnReadClean)
+        }
+    }
+
+    private fun updateAdBlockBadge() {
+        if (!::tvAdBlockStatus.isInitialized) return
+        if (isAdBlockEnabled) {
+            tvAdBlockStatus.text = "🛡 $blockedAdsCount"
+            tvAdBlockStatus.setTextColor(Color.parseColor("#34D399"))
+            tvAdBlockStatus.background = AppColors.pillBackground(
+                if (isDarkMode) Color.parseColor("#064E3B") else Color.parseColor("#D1FAE5"),
+                0, 0, dp(21).toFloat()
+            )
+        } else {
+            tvAdBlockStatus.text = "🛡 Tắt"
+            tvAdBlockStatus.setTextColor(if (isDarkMode) AppColors.DARK_TEXT_MUTED else AppColors.LIGHT_TEXT_MUTED)
+            tvAdBlockStatus.background = AppColors.pillBackground(
+                if (isDarkMode) AppColors.DARK_SURFACE_ELEVATED else AppColors.LIGHT_SURFACE_ELEVATED,
+                if (isDarkMode) AppColors.DARK_BORDER else AppColors.LIGHT_BORDER,
+                dp(1), dp(21).toFloat()
+            )
         }
     }
 
@@ -259,11 +365,11 @@ class WebBrowseActivity : AppCompatActivity() {
         val currentUrl = webView.url ?: return
         val isLikelyChapter = currentUrl.contains("chuong") || currentUrl.contains("chap") || currentUrl.contains("chapter")
         if (isLikelyChapter) {
-            btnReadClean.text = "✨ Phát hiện chương đọc! Chạm để Đọc Sạch »"
-            btnReadClean.background = AppColors.pillBackground(AppColors.ACCENT_EMERALD, 0, 0, dp(22).toFloat())
+            btnReadClean.text = "✨ Đọc Sạch Chương Này »"
+            btnReadClean.background = AppColors.pillBackground(AppColors.ACCENT_EMERALD, 0, 0, dp(21).toFloat())
         } else {
-            btnReadClean.text = "📖 Bóc Tách & Đọc Sạch (Kèm TTS) »"
-            btnReadClean.background = AppColors.pillBackground(AppColors.ACCENT_BLUE, 0, 0, dp(22).toFloat())
+            btnReadClean.text = "📖 Đọc Sạch »"
+            btnReadClean.background = AppColors.pillBackground(AppColors.ACCENT_BLUE, 0, 0, dp(21).toFloat())
         }
     }
 
@@ -274,7 +380,11 @@ class WebBrowseActivity : AppCompatActivity() {
         ) { rawHtml ->
             if (rawHtml != null && rawHtml.length > 200) {
                 val unescaped = unescapeJsString(rawHtml)
-                val extracted = ExtensionEngine.extractChapterContent(unescaped)
+                val extracted = ExtensionEngine.extractChapterContent(unescaped, currentUrl)
+                if (extracted.contentHtml.isBlank()) {
+                    Toast.makeText(this, "Không tìm thấy nội dung truyện ở trang này. Hãy mở một chương truyện!", Toast.LENGTH_SHORT).show()
+                    return@evaluateJavascript
+                }
                 val intent = Intent(this, ReaderActivity::class.java).apply {
                     putExtra(ReaderActivity.EXTRA_BOOK_TITLE, extracted.title.ifEmpty { "Truyện Online" })
                     putExtra(ReaderActivity.EXTRA_CHAPTER_TITLE, extracted.title)
@@ -291,9 +401,20 @@ class WebBrowseActivity : AppCompatActivity() {
     }
 
     private fun unescapeJsString(str: String): String {
-        var s = str
-        if (s.startsWith("\"") && s.endsWith("\"")) s = s.substring(1, s.length - 1)
-        return s.replace("\\\"", "\"").replace("\\n", "\n").replace("\\r", "").replace("\\t", "\t").replace("\\\\", "\\")
+        return try {
+            JSONTokener(str).nextValue() as? String ?: str
+        } catch (_: Exception) {
+            var s = str
+            if (s.startsWith("\"") && s.endsWith("\"")) s = s.substring(1, s.length - 1)
+            s.replace("\\u003C", "<")
+                .replace("\\u003E", ">")
+                .replace("\\u0026", "&")
+                .replace("\\\"", "\"")
+                .replace("\\n", "\n")
+                .replace("\\r", "")
+                .replace("\\t", "\t")
+                .replace("\\\\", "\\")
+        }
     }
 
     private fun toggleTheme() {

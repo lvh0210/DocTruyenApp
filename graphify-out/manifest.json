@@ -342,21 +342,21 @@
     "semantic_hash": ""
   },
   "CHECKPOINT.md": {
-    "mtime": 1795245190.1676373,
-    "seen": 1795245201.8569286,
-    "ast_hash": "61f44779c931f9f603979d576742cda0",
+    "mtime": 1795251188.7871914,
+    "seen": 1796302107.9559455,
+    "ast_hash": "7f451ebda58676abbf2cd958caa9c143",
     "semantic_hash": ""
   },
   "PLAN.md": {
-    "mtime": 1795245190.1676373,
-    "seen": 1795245201.8569286,
-    "ast_hash": "13afc2c3f23fbe414a64ca478535f44d",
+    "mtime": 1796301721.6518316,
+    "seen": 1796302107.9559455,
+    "ast_hash": "001f894e86083ac18feba82a331c9ffa",
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795245190.1676373,
-    "seen": 1795245201.8569286,
-    "ast_hash": "2ee8b636062247f2db451cb492267658",
+    "mtime": 1795251154.2271757,
+    "seen": 1796302107.9559455,
+    "ast_hash": "8d6f1b690b6af0ea9ed982bf00d72e2b",
     "semantic_hash": ""
   },
   "app/assets/extensions/README.md": {
@@ -426,9 +426,117 @@
     "semantic_hash": ""
   },
   "RELEASE_NOTES.md": {
-    "mtime": 1795245190.0689015,
-    "seen": 1795245201.8569286,
-    "ast_hash": "f1a7196c800c8742317192c3a73fded7",
+    "mtime": 1795251137.3217216,
+    "seen": 1796302107.9559455,
+    "ast_hash": "3fc033a8e431ff4efc05cf602add3707",
+    "semantic_hash": ""
+  },
+  "app/build.gradle": {
+    "mtime": 1796301891.5007794,
+    "seen": 1796302107.9559455,
+    "ast_hash": "150a15ea2dcd23d63aa1de5d7bbc428d",
+    "semantic_hash": ""
+  },
+  "app/src/main/assets/extensions/extensions.json": {
+    "mtime": 1794663994.0,
+    "seen": 1796302107.9559455,
+    "ast_hash": "5426ab494af01205a3b2e7c6893cc430",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/doctruyen/data/local/AppDatabase.kt": {
+    "mtime": 1795250328.104368,
+    "seen": 1796302107.9559455,
+    "ast_hash": "425bbe02aa00c5800a7ff9d036ebba8c",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/doctruyen/data/local/BookScanner.kt": {
+    "mtime": 1796301788.487132,
+    "seen": 1796302107.9559455,
+    "ast_hash": "578f9af5fbe3651fe78f500c1798156d",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/doctruyen/data/local/LocalBookParser.kt": {
+    "mtime": 1796301821.3900068,
+    "seen": 1796302107.9559455,
+    "ast_hash": "cdf0f7bebf0db38af76127481989a2c0",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/doctruyen/data/model/BookModels.kt": {
+    "mtime": 1795246991.2311497,
+    "seen": 1796302107.9559455,
+    "ast_hash": "873b1244d78d30623447deec2e87478f",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/doctruyen/data/remote/AdBlocker.kt": {
+    "mtime": 1796301745.422919,
+    "seen": 1796302107.9559455,
+    "ast_hash": "ea5259964070b962308309dead159201",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/doctruyen/data/remote/ExtensionEngine.kt": {
+    "mtime": 1796301746.828343,
+    "seen": 1796302107.9559455,
+    "ast_hash": "56323d7c3ee0e528d179b02440ffb099",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/doctruyen/service/TtsPlaybackService.kt": {
+    "mtime": 1795250387.582295,
+    "seen": 1796302107.9559455,
+    "ast_hash": "da7ad985f99055b606f628e0cf9de6ff",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/doctruyen/ui/main/MainActivity.kt": {
+    "mtime": 1796301994.1487784,
+    "seen": 1796302107.9559455,
+    "ast_hash": "2f67b12e7fdf626879858f88eb94f812",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/doctruyen/ui/reader/ReaderActivity.kt": {
+    "mtime": 1796301856.9470634,
+    "seen": 1796302107.9559455,
+    "ast_hash": "6bf220f750c6e073f3d013a582badeac",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/doctruyen/ui/theme/AppColors.kt": {
+    "mtime": 1795250402.2259014,
+    "seen": 1796302107.9559455,
+    "ast_hash": "ec6b726b13a3b3ca7a58c700a8ad2456",
+    "semantic_hash": ""
+  },
+  "app/src/main/java/com/doctruyen/ui/web/WebBrowseActivity.kt": {
+    "mtime": 1796301772.519654,
+    "seen": 1796302107.9559455,
+    "ast_hash": "a517503d56319ea74fd8aa0cae9d19a6",
+    "semantic_hash": ""
+  },
+  "build.gradle": {
+    "mtime": 1795250751.3652794,
+    "seen": 1796302107.9559455,
+    "ast_hash": "47eb39f4932d1da7d94fee6272902f12",
+    "semantic_hash": ""
+  },
+  "settings.gradle": {
+    "mtime": 1795245742.3776217,
+    "seen": 1796302107.9559455,
+    "ast_hash": "5e4bc24199c562417b9753e4ee690e49",
+    "semantic_hash": ""
+  },
+  "app/src/main/assets/extensions/README.md": {
+    "mtime": 1793104256.0,
+    "seen": 1796302107.9559455,
+    "ast_hash": "1422c8d1e178da48404f6da43e01a535",
+    "semantic_hash": ""
+  },
+  "app/src/main/assets/reader/reader.html": {
+    "mtime": 1795236714.9629185,
+    "seen": 1796302107.9559455,
+    "ast_hash": "31c156fd327b2e9b14345a50edca236b",
+    "semantic_hash": ""
+  },
+  "app/src/main/res/drawable/ic_launcher.jpg": {
+    "mtime": 1793409148.0,
+    "seen": 1796302107.9559455,
+    "ast_hash": "07694841b1e2b0d7f1c3f00536fbd59b",
     "semantic_hash": ""
   }
 }
